@@ -34,3 +34,10 @@ npx --yes newman run apifox/gin-test.postman_collection.json \
 ```
 
 运行主流程时请保持集合顺序，不要单独运行依赖 `{{userId}}` 的请求。
+
+## GitHub Actions
+
+推送代码或创建发往 `main` 的 Pull Request 后，GitHub Actions 会自动启动临时
+MySQL 和 API 服务，并用 Newman 执行本目录中的测试集合。也可以从 GitHub 的
+**Actions → Apifox API Tests** 手动触发。测试结果和 API 日志会作为工作流产物
+保存。

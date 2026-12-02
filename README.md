@@ -110,6 +110,25 @@ curl -X DELETE http://localhost:8080/api/users/1
 | `go test ./...` | 运行全部测试 |
 | `go mod tidy` | 整理依赖 |
 
+## GitHub Actions 自动化测试
+
+每次向 GitHub 推送代码，或创建、更新发往 `main` 的 Pull Request 时，
+`.github/workflows/apifox-tests.yml` 会自动：
+
+1. 启动一次性 MySQL 8.0 容器；
+2. 编译并启动 API 服务；
+3. 等待健康检查通过；
+4. 通过 Newman 执行 `apifox/gin-test.postman_collection.json` 中的全部
+   Apifox 兼容测试用例；
+5. 上传 JUnit 测试报告和 API 服务日志。
+
+任一接口断言失败或 API 无法启动时，工作流都会失败。数据库仅用于当前工作流，
+不需要在 GitHub 中配置数据库密码。也可以在 GitHub 仓库的 **Actions** 页面手动
+选择 **Apifox API Tests** 并点击 **Run workflow**。
+
+本仓库的 `main` 分支已启用保护规则，并将 **Run Apifox collection** 设为必需
+状态检查。Apifox 工作流未通过时，GitHub 会阻止 PR 合并到 `main`。
+
 ## 项目结构
 
 ```
