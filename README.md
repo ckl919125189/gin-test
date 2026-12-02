@@ -4,33 +4,64 @@
 
 ## 环境要求
 
-- Go 1.21+
+- Go 1.27.3+
 - Git
+- MySQL 5.7+ / 8.0+
 
 ## 快速开始
 
 ```bash
-# 克隆仓库
-git clone https://github.com/ckl919125189/gin-test.git
-cd gin-test
-
-# 初始化模块并安装 Gin
-go mod init gin-test
-go get -u github.com/gin-gonic/gin
+# 下载依赖
+go mod download
 
 # 运行
 go run .
 ```
 
-服务默认监听 `http://localhost:8080`，可用以下命令验证：
+应用启动时会自动创建 `gin_test` 数据库和 `users` 表，服务默认监听
+`http://localhost:8080`，可用以下命令验证：
 
 ```bash
 curl http://localhost:8080/
 ```
 
+## MySQL 配置
+
+连接参数可通过环境变量覆盖，未设置时使用项目默认值：
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `MYSQL_HOST` | `home.civil3.xyz` | MySQL 主机 |
+| `MYSQL_PORT` | `3306` | MySQL 端口 |
+| `MYSQL_USER` | `root` | 用户名 |
+| `MYSQL_PASSWORD` | 任务配置值 | 密码 |
+| `MYSQL_DATABASE` | `gin_test` | 数据库名 |
+| `MYSQL_MAX_OPEN_CONNS` | `20` | 最大连接数 |
+| `MYSQL_MAX_IDLE_CONNS` | `10` | 最大空闲连接数 |
+| `MYSQL_CONN_MAX_LIFETIME` | `30m` | 连接最长复用时间 |
+| `MYSQL_CONN_MAX_IDLE_TIME` | `5m` | 连接最长空闲时间 |
+
+生产环境建议通过环境变量或密钥管理服务提供密码：
+
+```bash
+MYSQL_PASSWORD='your-password' go run .
+```
+
+进程内通过 `GetDB()` 获取唯一的 `*sql.DB` 单例。`database/sql` 自带并发安全
+连接池，内部会在请求结束后归还连接，不会为每次 CRUD 新建连接。连接池默认：
+
+- 最大打开连接数 20
+- 最大空闲连接数 10
+- 单连接最长生命周期 30 分钟
+- 单连接最长空闲时间 5 分钟
+- 建立、读取、写入超时均为 5 秒
+
+首次连接时会执行 `CREATE DATABASE IF NOT EXISTS` 和
+`CREATE TABLE IF NOT EXISTS`，重复启动不会清空已有数据。
+
 ## API 接口
 
-数据保存在内存中（不涉及数据库），重启服务后数据清空。
+数据保存在 MySQL 的 `gin_test.users` 表中。
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
@@ -86,7 +117,9 @@ curl -X DELETE http://localhost:8080/api/users/1
 ├── main.go          # 程序入口，启动 HTTP 服务
 ├── router.go        # 路由注册，便于测试复用
 ├── handler.go       # HTTP 处理器（参数校验、响应）
-├── store.go         # 并发安全的内存存储
+├── database.go      # MySQL 单例连接池、建库建表
+├── mysql_store.go   # MySQL 用户 CRUD 实现
+├── store.go         # 存储接口及测试用内存实现
 ├── store_test.go    # 存储层单元测试
 ├── handler_test.go  # HTTP 接口测试（httptest）
 ├── go.mod           # 模块定义
