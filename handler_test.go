@@ -24,7 +24,7 @@ import (
 //   - 每次调用都新建 UserStore，保证用例之间数据隔离。
 func newTestRouter() *gin.Engine {
 	gin.SetMode(gin.TestMode)
-	return NewRouter(NewUserStore())
+	return NewRouter(NewMemoryUserStore())
 }
 
 // doRequest 构造并发送一次 HTTP 请求，返回响应记录器。

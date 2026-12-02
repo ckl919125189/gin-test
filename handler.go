@@ -1,6 +1,8 @@
 package main
 
 import (
+	"errors"
+	"log"
 	"net/http" // 提供 HTTP 状态码常量，如 StatusCreated
 	"strconv"  // 把路径参数中的字符串 ID 解析为 int64
 
@@ -46,11 +48,11 @@ func (r userRequest) toUser() User {
 // 存储实例通过字段注入而不是使用全局变量：
 // 每个测试都可以创建独立的 UserStore，用例之间互不影响。
 type UserHandler struct {
-	store *UserStore
+	store UserStore
 }
 
 // NewUserHandler 创建一个绑定到指定存储的处理器。
-func NewUserHandler(store *UserStore) *UserHandler {
+func NewUserHandler(store UserStore) *UserHandler {
 	return &UserHandler{store: store}
 }
 
@@ -80,7 +82,12 @@ func (h *UserHandler) Register(rg *gin.RouterGroup) {
 // 没有用户时返回空数组 []（由存储层保证），而不是 null。
 // c.JSON 会自动设置 Content-Type: application/json 并序列化响应体。
 func (h *UserHandler) list(c *gin.Context) {
-	c.JSON(http.StatusOK, h.store.List())
+	users, err := h.store.List(c.Request.Context())
+	if err != nil {
+		writeStoreError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, users)
 }
 
 // get 处理 GET /users/:id，返回单个用户。
@@ -96,12 +103,11 @@ func (h *UserHandler) get(c *gin.Context) {
 	if !ok {
 		return
 	}
-
 	// 存储层返回 ErrNotFound 时统一映射为 404。
 	// 错误信息放在 {"error": "..."} 中，方便客户端解析。
-	u, err := h.store.Get(id)
+	u, err := h.store.Get(c.Request.Context(), id)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		writeStoreError(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, u)
@@ -121,8 +127,11 @@ func (h *UserHandler) create(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-
-	u := h.store.Create(req.toUser())
+	u, err := h.store.Create(c.Request.Context(), req.toUser())
+	if err != nil {
+		writeStoreError(c, err)
+		return
+	}
 	c.JSON(http.StatusCreated, u)
 }
 
@@ -145,10 +154,9 @@ func (h *UserHandler) update(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-
-	u, err := h.store.Update(id, req.toUser())
+	u, err := h.store.Update(c.Request.Context(), id, req.toUser())
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		writeStoreError(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, u)
@@ -164,13 +172,22 @@ func (h *UserHandler) delete(c *gin.Context) {
 	if !ok {
 		return
 	}
-
-	if err := h.store.Delete(id); err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+	if err := h.store.Delete(c.Request.Context(), id); err != nil {
+		writeStoreError(c, err)
 		return
 	}
 	// 204 表示操作成功但无内容返回，比 200 + 空 JSON 更符合 REST 惯例。
 	c.Status(http.StatusNoContent)
+}
+
+func writeStoreError(c *gin.Context, err error) {
+	if errors.Is(err, ErrNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		return
+	}
+
+	log.Printf("user store error: %v", err)
+	c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
 }
 
 // parseID 读取并校验路径参数 :id。

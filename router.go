@@ -23,7 +23,7 @@ import (
 //     测试中不传，保持测试输出干净。
 //
 // 路由约定：业务接口统一挂载在 /api 路由组下。
-func NewRouter(store *UserStore, middleware ...gin.HandlerFunc) *gin.Engine {
+func NewRouter(store UserStore, middleware ...gin.HandlerFunc) *gin.Engine {
 	// gin.New() 创建一个不带默认中间件的空引擎；
 	// 与 gin.Default() 不同，它不会自动添加 Logger 和 Recovery，
 	// 让我们可以显式控制中间件的种类和顺序。

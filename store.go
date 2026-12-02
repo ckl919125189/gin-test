@@ -1,15 +1,15 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"sync"
 )
 
-// 本文件实现用户数据的内存存储层。
+// 本文件定义存储接口，并提供供单元测试使用的内存实现。
 //
-// 本示例刻意不接入数据库：所有数据保存在进程内存中，服务重启后即清空。
-// 这样可以把注意力集中在 Gin 的路由和 HTTP 处理上，
-// 同时通过读写锁演示如何在并发场景下安全地访问共享数据。
+// 生产环境使用 mysql_store.go 中的 MySQL 实现。内存实现不依赖数据库，
+// 让 HTTP 测试可以快速、稳定地运行，并通过读写锁演示并发安全访问。
 
 // ErrNotFound 表示指定 ID 的用户不存在。
 //
@@ -29,11 +29,20 @@ type User struct {
 	Age   int    `json:"age"`   // 年龄，取值范围 0–150
 }
 
-// UserStore 是并发安全的内存用户存储。
+// UserStore 定义用户 CRUD 所需的存储能力。
+type UserStore interface {
+	List(context.Context) ([]User, error)
+	Get(context.Context, int64) (User, error)
+	Create(context.Context, User) (User, error)
+	Update(context.Context, int64, User) (User, error)
+	Delete(context.Context, int64) error
+}
+
+// MemoryUserStore 是并发安全的内存用户存储，主要用于单元测试。
 //
 // 注意：零值不能直接使用（users map 为 nil，写入会 panic），
-// 必须通过 NewUserStore 创建实例。
-type UserStore struct {
+// 必须通过 NewMemoryUserStore 创建实例。
+type MemoryUserStore struct {
 	// mu 是读写锁，保护 users 和 nextID 两个字段：
 	//   - 读操作（List/Get）使用 RLock，允许多个查询同时进行；
 	//   - 写操作（Create/Update/Delete）使用 Lock，保证同一时刻只有一个写者。
@@ -49,12 +58,12 @@ type UserStore struct {
 	users map[int64]User
 }
 
-// NewUserStore 创建并返回一个空的内存用户存储。
+// NewMemoryUserStore 创建并返回一个空的内存用户存储。
 //
 // nextID 初始化为 1，所以第一个创建的用户 ID 为 1。
 // make(map[int64]User) 确保 map 已初始化，可以直接写入。
-func NewUserStore() *UserStore {
-	return &UserStore{
+func NewMemoryUserStore() *MemoryUserStore {
+	return &MemoryUserStore{
 		nextID: 1,
 		users:  make(map[int64]User),
 	}
@@ -67,7 +76,11 @@ func NewUserStore() *UserStore {
 // 便于前端展示、分页扩展和测试断言。
 //
 // 读锁 RLock 允许多个查询并发执行，不会互相阻塞。
-func (s *UserStore) List() []User {
+func (s *MemoryUserStore) List(ctx context.Context) ([]User, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
@@ -81,7 +94,7 @@ func (s *UserStore) List() []User {
 			users = append(users, u)
 		}
 	}
-	return users
+	return users, nil
 }
 
 // Get 按 ID 查询用户。
@@ -91,7 +104,11 @@ func (s *UserStore) List() []User {
 // 调用方应通过 errors.Is(err, ErrNotFound) 判断，而不是比较字符串。
 //
 // 使用读锁：多个并发查询可以同时进行。
-func (s *UserStore) Get(id int64) (User, error) {
+func (s *MemoryUserStore) Get(ctx context.Context, id int64) (User, error) {
+	if err := ctx.Err(); err != nil {
+		return User{}, err
+	}
+
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
@@ -110,14 +127,18 @@ func (s *UserStore) Get(id int64) (User, error) {
 //
 // 使用写锁，保证"读取 nextID → 自增 → 写入 map"这一系列操作是原子的，
 // 避免并发创建时产生重复 ID。
-func (s *UserStore) Create(u User) User {
+func (s *MemoryUserStore) Create(ctx context.Context, u User) (User, error) {
+	if err := ctx.Err(); err != nil {
+		return User{}, err
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	u.ID = s.nextID
 	s.nextID++
 	s.users[u.ID] = u
-	return u
+	return u, nil
 }
 
 // Update 按 ID 全量更新用户信息。
@@ -130,7 +151,11 @@ func (s *UserStore) Create(u User) User {
 //
 // 调用方传入的 u.ID 会被忽略，统一使用路径参数中的 id，
 // 防止请求体里的 ID 与 URL 中的 ID 不一致。
-func (s *UserStore) Update(id int64, u User) (User, error) {
+func (s *MemoryUserStore) Update(ctx context.Context, id int64, u User) (User, error) {
+	if err := ctx.Err(); err != nil {
+		return User{}, err
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -149,7 +174,11 @@ func (s *UserStore) Update(id int64, u User) (User, error) {
 // 删除后 ID 不会被回收，后续创建的用户继续使用新的自增 ID。
 //
 // 使用写锁，保证"检查存在 → 删除"是原子的。
-func (s *UserStore) Delete(id int64) error {
+func (s *MemoryUserStore) Delete(ctx context.Context, id int64) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 

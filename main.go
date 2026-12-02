@@ -2,12 +2,15 @@
 //
 // 整体启动流程：
 //  1. 设置 Gin 运行模式；
-//  2. 创建内存存储和路由（附带访问日志中间件）；
-//  3. 监听 8080 端口并阻塞运行，直到进程退出或监听失败。
+//  2. 获取 MySQL 单例连接池并创建用户存储；
+//  3. 创建路由并附带访问日志中间件；
+//  4. 监听 8080 端口并阻塞运行，直到进程退出或监听失败。
 package main
 
 import (
+	"context"
 	"log"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -18,9 +21,27 @@ func main() {
 	// 本地排查路由问题时可以临时改为 gin.DebugMode。
 	gin.SetMode(gin.ReleaseMode)
 
-	// NewUserStore 创建一个空的内存存储；
-	// NewRouter 注入该存储，并把 gin.Logger() 作为可选的访问日志中间件。
-	r := NewRouter(NewUserStore(), gin.Logger())
+	// 首次连接时自动创建数据库和 users 表；GetDB 返回进程级单例连接池。
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	db, err := GetDB(ctx)
+	if err != nil {
+		log.Fatalf("connect MySQL: %v", err)
+	}
+	defer func() {
+		if err := CloseDB(); err != nil {
+			log.Printf("close MySQL: %v", err)
+		}
+	}()
+
+	store, err := NewMySQLUserStore(db)
+	if err != nil {
+		log.Fatalf("create MySQL store: %v", err)
+	}
+
+	// NewRouter 注入 MySQL 存储，并把 gin.Logger() 作为可选的访问日志中间件。
+	r := NewRouter(store, gin.Logger())
 
 	// 打印监听地址，方便本地调试和复制。
 	log.Println("listening on http://localhost:8080")
