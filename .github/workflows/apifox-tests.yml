@@ -1,0 +1,113 @@
+name: Apifox API Tests
+
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apifox-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apifox-tests:
+    name: Run Apifox collection
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: gin_test
+          MYSQL_USER: gin_test
+          MYSQL_PASSWORD: ci-app-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-root-password --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: 3306
+      MYSQL_USER: gin_test
+      MYSQL_PASSWORD: ci-app-password
+      MYSQL_DATABASE: gin_test
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Download Go dependencies
+        run: go mod download
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Build API
+        run: go build -o gin-test .
+
+      - name: Start API
+        run: |
+          nohup ./gin-test > server.log 2>&1 &
+          echo $! > server.pid
+
+      - name: Wait for API
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent http://localhost:8080/ > /dev/null; then
+              echo "API is ready"
+              exit 0
+            fi
+
+            if ! kill -0 "$(cat server.pid)" 2>/dev/null; then
+              echo "API process exited before becoming ready"
+              break
+            fi
+
+            sleep 1
+          done
+
+          cat server.log
+          exit 1
+
+      - name: Run Apifox collection
+        run: |
+          npx --yes newman@6.2.1 run apifox/gin-test.postman_collection.json \
+            --environment apifox/gin-test.postman_environment.json \
+            --reporters cli,junit \
+            --reporter-junit-export apifox-results.xml
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: apifox-test-results
+          path: |
+            apifox-results.xml
+            server.log
+          if-no-files-found: warn
+
+      - name: Stop API
+        if: always()
+        run: |
+          if [ -f server.pid ]; then
+            kill "$(cat server.pid)" 2>/dev/null || true
+          fi
