@@ -1,4 +1,4 @@
-package main
+package tests
 
 import (
 	"context"
@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"sync"
 	"testing"
+
+	"gin-test/internal/app"
 )
 
 // 本文件是存储层的单元测试。
@@ -17,11 +19,11 @@ import (
 // TestUserStoreCreateAndGet 验证"创建后能按 ID 查回"的基本闭环。
 // 同时检查第一个用户的 ID 是否为 1（自增 ID 的初始值）。
 func TestUserStoreCreateAndGet(t *testing.T) {
-	s := NewMemoryUserStore()
+	s := app.NewMemoryUserStore()
 	ctx := context.Background()
 
 	// 创建一个用户，存储层应忽略传入的零值 ID 并分配 1。
-	created, err := s.Create(ctx, User{Name: "Alice", Email: "alice@example.com", Age: 30})
+	created, err := s.Create(ctx, app.User{Name: "Alice", Email: "alice@example.com", Age: 30})
 	if err != nil {
 		t.Fatalf("Create returned error: %v", err)
 	}
@@ -42,9 +44,9 @@ func TestUserStoreCreateAndGet(t *testing.T) {
 // TestUserStoreGetNotFound 验证查询不存在的用户时返回 ErrNotFound。
 // 这里使用 errors.Is 而不是直接比较，符合哨兵错误的推荐用法。
 func TestUserStoreGetNotFound(t *testing.T) {
-	s := NewMemoryUserStore()
+	s := app.NewMemoryUserStore()
 
-	if _, err := s.Get(context.Background(), 42); !errors.Is(err, ErrNotFound) {
+	if _, err := s.Get(context.Background(), 42); !errors.Is(err, app.ErrNotFound) {
 		t.Fatalf("Get(42) error = %v, want ErrNotFound", err)
 	}
 }
@@ -53,18 +55,18 @@ func TestUserStoreGetNotFound(t *testing.T) {
 //  1. 空存储返回空列表（长度为 0）；
 //  2. 有数据时按 ID 升序返回，顺序稳定。
 func TestUserStoreListOrderedByID(t *testing.T) {
-	s := NewMemoryUserStore()
+	s := app.NewMemoryUserStore()
 	ctx := context.Background()
 	if got, err := s.List(ctx); err != nil || len(got) != 0 {
 		t.Fatalf("empty store List() = %v, want empty", got)
 	}
 
 	// 连续创建两个用户，后创建的 ID 应更大。
-	first, err := s.Create(ctx, User{Name: "Alice", Email: "alice@example.com", Age: 30})
+	first, err := s.Create(ctx, app.User{Name: "Alice", Email: "alice@example.com", Age: 30})
 	if err != nil {
 		t.Fatalf("create first user: %v", err)
 	}
-	second, err := s.Create(ctx, User{Name: "Bob", Email: "bob@example.com", Age: 25})
+	second, err := s.Create(ctx, app.User{Name: "Bob", Email: "bob@example.com", Age: 25})
 	if err != nil {
 		t.Fatalf("create second user: %v", err)
 	}
@@ -85,14 +87,14 @@ func TestUserStoreListOrderedByID(t *testing.T) {
 // TestUserStoreUpdate 验证更新会真正覆盖存储中的数据，
 // 并且返回值的 ID 始终为路径中指定的 ID。
 func TestUserStoreUpdate(t *testing.T) {
-	s := NewMemoryUserStore()
+	s := app.NewMemoryUserStore()
 	ctx := context.Background()
-	created, err := s.Create(ctx, User{Name: "Alice", Email: "alice@example.com", Age: 30})
+	created, err := s.Create(ctx, app.User{Name: "Alice", Email: "alice@example.com", Age: 30})
 	if err != nil {
 		t.Fatalf("Create returned error: %v", err)
 	}
 
-	updated, err := s.Update(ctx, created.ID, User{Name: "Alice Smith", Email: "alice.smith@example.com", Age: 31})
+	updated, err := s.Update(ctx, created.ID, app.User{Name: "Alice Smith", Email: "alice.smith@example.com", Age: 31})
 	if err != nil {
 		t.Fatalf("Update returned error: %v", err)
 	}
@@ -114,10 +116,10 @@ func TestUserStoreUpdate(t *testing.T) {
 //  1. 返回 ErrNotFound；
 //  2. 不会退化成"插入"操作，存储仍为空。
 func TestUserStoreUpdateNotFound(t *testing.T) {
-	s := NewMemoryUserStore()
+	s := app.NewMemoryUserStore()
 	ctx := context.Background()
 
-	if _, err := s.Update(ctx, 99, User{Name: "Ghost"}); !errors.Is(err, ErrNotFound) {
+	if _, err := s.Update(ctx, 99, app.User{Name: "Ghost"}); !errors.Is(err, app.ErrNotFound) {
 		t.Fatalf("Update(99) error = %v, want ErrNotFound", err)
 	}
 	if got, err := s.List(ctx); err != nil || len(got) != 0 {
@@ -130,9 +132,9 @@ func TestUserStoreUpdateNotFound(t *testing.T) {
 //  2. 删除后查询返回 ErrNotFound；
 //  3. 重复删除同一 ID 仍然返回 ErrNotFound（幂等地报告不存在）。
 func TestUserStoreDelete(t *testing.T) {
-	s := NewMemoryUserStore()
+	s := app.NewMemoryUserStore()
 	ctx := context.Background()
-	created, err := s.Create(ctx, User{Name: "Alice", Email: "alice@example.com", Age: 30})
+	created, err := s.Create(ctx, app.User{Name: "Alice", Email: "alice@example.com", Age: 30})
 	if err != nil {
 		t.Fatalf("Create returned error: %v", err)
 	}
@@ -140,10 +142,10 @@ func TestUserStoreDelete(t *testing.T) {
 	if err := s.Delete(ctx, created.ID); err != nil {
 		t.Fatalf("Delete(%d) returned error: %v", created.ID, err)
 	}
-	if _, err := s.Get(ctx, created.ID); !errors.Is(err, ErrNotFound) {
+	if _, err := s.Get(ctx, created.ID); !errors.Is(err, app.ErrNotFound) {
 		t.Errorf("Get after Delete error = %v, want ErrNotFound", err)
 	}
-	if err := s.Delete(ctx, created.ID); !errors.Is(err, ErrNotFound) {
+	if err := s.Delete(ctx, created.ID); !errors.Is(err, app.ErrNotFound) {
 		t.Errorf("second Delete error = %v, want ErrNotFound", err)
 	}
 }
@@ -151,9 +153,9 @@ func TestUserStoreDelete(t *testing.T) {
 // TestUserStoreIDsAreNotReused 验证 ID 单调递增、删除后不复用。
 // 这样可以避免"删除旧用户后又创建新用户，旧链接意外指向新用户"的问题。
 func TestUserStoreIDsAreNotReused(t *testing.T) {
-	s := NewMemoryUserStore()
+	s := app.NewMemoryUserStore()
 	ctx := context.Background()
-	first, err := s.Create(ctx, User{Name: "Alice"})
+	first, err := s.Create(ctx, app.User{Name: "Alice"})
 	if err != nil {
 		t.Fatalf("Create returned error: %v", err)
 	}
@@ -161,7 +163,7 @@ func TestUserStoreIDsAreNotReused(t *testing.T) {
 		t.Fatalf("Delete returned error: %v", err)
 	}
 
-	second, err := s.Create(ctx, User{Name: "Bob"})
+	second, err := s.Create(ctx, app.User{Name: "Bob"})
 	if err != nil {
 		t.Fatalf("create second user: %v", err)
 	}
@@ -179,7 +181,7 @@ func TestUserStoreIDsAreNotReused(t *testing.T) {
 //	go test -race ./...
 func TestUserStoreConcurrentCreate(t *testing.T) {
 	const n = 100
-	s := NewMemoryUserStore()
+	s := app.NewMemoryUserStore()
 
 	// 启动 n 个 goroutine 并发创建用户，用 WaitGroup 等待全部完成。
 	var wg sync.WaitGroup
@@ -187,7 +189,7 @@ func TestUserStoreConcurrentCreate(t *testing.T) {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			if _, err := s.Create(context.Background(), User{Name: fmt.Sprintf("user-%d", i), Age: i}); err != nil {
+			if _, err := s.Create(context.Background(), app.User{Name: fmt.Sprintf("user-%d", i), Age: i}); err != nil {
 				t.Errorf("Create returned error: %v", err)
 			}
 		}(i)
