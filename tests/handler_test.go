@@ -1,4 +1,4 @@
-package main
+package tests
 
 import (
 	"bytes"
@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
+
+	"gin-test/internal/app"
 )
 
 // 本文件是 HTTP 接口层的单元测试。
@@ -24,7 +26,7 @@ import (
 //   - 每次调用都新建 UserStore，保证用例之间数据隔离。
 func newTestRouter() *gin.Engine {
 	gin.SetMode(gin.TestMode)
-	return NewRouter(NewMemoryUserStore())
+	return app.NewRouter(app.NewMemoryUserStore())
 }
 
 // doRequest 构造并发送一次 HTTP 请求，返回响应记录器。
@@ -113,7 +115,7 @@ func TestUserCRUDFlow(t *testing.T) {
 	if w.Code != http.StatusCreated {
 		t.Fatalf("create status = %d, want %d, body = %s", w.Code, http.StatusCreated, w.Body.String())
 	}
-	created := decodeJSON[User](t, w)
+	created := decodeJSON[app.User](t, w)
 	if created.ID != 1 || created.Name != "Alice" || created.Email != "alice@example.com" || created.Age != 30 {
 		t.Fatalf("created user = %+v", created)
 	}
@@ -123,7 +125,7 @@ func TestUserCRUDFlow(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("get status = %d, want %d", w.Code, http.StatusOK)
 	}
-	if got := decodeJSON[User](t, w); got != created {
+	if got := decodeJSON[app.User](t, w); got != created {
 		t.Errorf("get user = %+v, want %+v", got, created)
 	}
 
@@ -132,7 +134,7 @@ func TestUserCRUDFlow(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("list status = %d, want %d", w.Code, http.StatusOK)
 	}
-	if users := decodeJSON[[]User](t, w); len(users) != 1 || users[0] != created {
+	if users := decodeJSON[[]app.User](t, w); len(users) != 1 || users[0] != created {
 		t.Errorf("list users = %+v, want [%+v]", users, created)
 	}
 
@@ -145,7 +147,7 @@ func TestUserCRUDFlow(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("update status = %d, want %d, body = %s", w.Code, http.StatusOK, w.Body.String())
 	}
-	updated := decodeJSON[User](t, w)
+	updated := decodeJSON[app.User](t, w)
 	if updated.ID != 1 || updated.Name != "Alice Smith" || updated.Age != 31 {
 		t.Errorf("updated user = %+v", updated)
 	}

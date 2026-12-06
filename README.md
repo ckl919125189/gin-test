@@ -108,6 +108,7 @@ curl -X DELETE http://localhost:8080/api/users/1
 | `go run .` | 启动开发服务器 |
 | `go build -o gin-test .` | 编译二进制 |
 | `go test ./...` | 运行全部测试 |
+| `go test -race ./tests/...` | 运行单元测试并检测数据竞争 |
 | `go mod tidy` | 整理依赖 |
 
 ## GitHub Actions 自动化测试
@@ -158,13 +159,16 @@ Medium、Low。发现漏洞时扫描仍会完成并生成报告，不会默认�
 ```
 .
 ├── main.go          # 程序入口，启动 HTTP 服务
-├── router.go        # 路由注册，便于测试复用
-├── handler.go       # HTTP 处理器（参数校验、响应）
-├── database.go      # MySQL 单例连接池、建库建表
-├── mysql_store.go   # MySQL 用户 CRUD 实现
-├── store.go         # 存储接口及测试用内存实现
-├── store_test.go    # 存储层单元测试
-├── handler_test.go  # HTTP 接口测试（httptest）
+├── internal/app/
+│   ├── router.go    # 路由注册，便于测试复用
+│   ├── handler.go   # HTTP 处理器（参数校验、响应）
+│   ├── database.go  # MySQL 单例连接池、建库建表
+│   ├── mysql_store.go # MySQL 用户 CRUD 实现
+│   └── store.go     # 存储接口及测试用内存实现
+├── tests/
+│   ├── handler_test.go     # HTTP 接口测试（httptest）
+│   ├── store_test.go       # 存储层单元测试
+│   └── mysql_store_test.go # MySQL 存储层单元测试（sqlmock）
 ├── go.mod           # 模块定义
 ├── go.sum           # 依赖校验
 └── README.md

@@ -1,4 +1,4 @@
-package main
+package tests
 
 import (
 	"context"
@@ -8,6 +8,8 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
+
+	"gin-test/internal/app"
 )
 
 const (
@@ -18,9 +20,9 @@ const (
 	deleteUserSQL = `DELETE FROM users WHERE id = ?`
 )
 
-var _ UserStore = (*MySQLUserStore)(nil)
+var _ app.UserStore = (*app.MySQLUserStore)(nil)
 
-func newMySQLStoreTest(t *testing.T) (*MySQLUserStore, sqlmock.Sqlmock) {
+func newMySQLStoreTest(t *testing.T) (*app.MySQLUserStore, sqlmock.Sqlmock) {
 	t.Helper()
 
 	db, mock, err := sqlmock.New()
@@ -33,7 +35,7 @@ func newMySQLStoreTest(t *testing.T) (*MySQLUserStore, sqlmock.Sqlmock) {
 		_ = db.Close()
 	})
 
-	store, err := NewMySQLUserStore(db)
+	store, err := app.NewMySQLUserStore(db)
 	if err != nil {
 		t.Fatalf("create MySQL user store: %v", err)
 	}
@@ -52,7 +54,7 @@ func userRows() *sqlmock.Rows {
 }
 
 func TestNewMySQLUserStoreRejectsNilDB(t *testing.T) {
-	store, err := NewMySQLUserStore(nil)
+	store, err := app.NewMySQLUserStore(nil)
 	if err == nil {
 		t.Fatal("NewMySQLUserStore(nil) error = nil, want error")
 	}
@@ -75,7 +77,7 @@ func TestMySQLUserStoreList(t *testing.T) {
 			t.Fatalf("List returned error: %v", err)
 		}
 
-		want := []User{
+		want := []app.User{
 			{ID: 1, Name: "Alice", Email: "alice@example.com", Age: 30},
 			{ID: 2, Name: "Bob", Email: "bob@example.com", Age: 25},
 		}
@@ -166,7 +168,7 @@ func TestMySQLUserStoreGet(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Get returned error: %v", err)
 		}
-		want := User{ID: 42, Name: "Alice", Email: "alice@example.com", Age: 30}
+		want := app.User{ID: 42, Name: "Alice", Email: "alice@example.com", Age: 30}
 		if got != want {
 			t.Errorf("Get = %+v, want %+v", got, want)
 		}
@@ -180,7 +182,7 @@ func TestMySQLUserStoreGet(t *testing.T) {
 			WillReturnRows(userRows())
 
 		_, err := store.Get(context.Background(), 99)
-		if !errors.Is(err, ErrNotFound) {
+		if !errors.Is(err, app.ErrNotFound) {
 			t.Fatalf("Get error = %v, want ErrNotFound", err)
 		}
 		requireSQLExpectations(t, mock)
@@ -224,7 +226,7 @@ func TestMySQLUserStoreCreate(t *testing.T) {
 			WithArgs("Alice", "alice@example.com", 30).
 			WillReturnResult(sqlmock.NewResult(42, 1))
 
-		got, err := store.Create(context.Background(), User{
+		got, err := store.Create(context.Background(), app.User{
 			Name:  "Alice",
 			Email: "alice@example.com",
 			Age:   30,
@@ -232,7 +234,7 @@ func TestMySQLUserStoreCreate(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Create returned error: %v", err)
 		}
-		want := User{ID: 42, Name: "Alice", Email: "alice@example.com", Age: 30}
+		want := app.User{ID: 42, Name: "Alice", Email: "alice@example.com", Age: 30}
 		if got != want {
 			t.Errorf("Create = %+v, want %+v", got, want)
 		}
@@ -246,7 +248,7 @@ func TestMySQLUserStoreCreate(t *testing.T) {
 			WithArgs("Alice", "alice@example.com", 30).
 			WillReturnError(insertErr)
 
-		_, err := store.Create(context.Background(), User{
+		_, err := store.Create(context.Background(), app.User{
 			Name:  "Alice",
 			Email: "alice@example.com",
 			Age:   30,
@@ -267,7 +269,7 @@ func TestMySQLUserStoreCreate(t *testing.T) {
 			WithArgs("Alice", "alice@example.com", 30).
 			WillReturnResult(sqlmock.NewErrorResult(idErr))
 
-		_, err := store.Create(context.Background(), User{
+		_, err := store.Create(context.Background(), app.User{
 			Name:  "Alice",
 			Email: "alice@example.com",
 			Age:   30,
@@ -283,7 +285,7 @@ func TestMySQLUserStoreCreate(t *testing.T) {
 }
 
 func TestMySQLUserStoreUpdate(t *testing.T) {
-	testUser := User{Name: "Alice Smith", Email: "alice.smith@example.com", Age: 31}
+	testUser := app.User{Name: "Alice Smith", Email: "alice.smith@example.com", Age: 31}
 
 	t.Run("updates existing user", func(t *testing.T) {
 		store, mock := newMySQLStoreTest(t)
@@ -310,7 +312,7 @@ func TestMySQLUserStoreUpdate(t *testing.T) {
 			WillReturnResult(sqlmock.NewResult(0, 0))
 
 		_, err := store.Update(context.Background(), 99, testUser)
-		if !errors.Is(err, ErrNotFound) {
+		if !errors.Is(err, app.ErrNotFound) {
 			t.Fatalf("Update error = %v, want ErrNotFound", err)
 		}
 		requireSQLExpectations(t, mock)
@@ -371,7 +373,7 @@ func TestMySQLUserStoreDelete(t *testing.T) {
 			WillReturnResult(sqlmock.NewResult(0, 0))
 
 		err := store.Delete(context.Background(), 99)
-		if !errors.Is(err, ErrNotFound) {
+		if !errors.Is(err, app.ErrNotFound) {
 			t.Fatalf("Delete error = %v, want ErrNotFound", err)
 		}
 		requireSQLExpectations(t, mock)

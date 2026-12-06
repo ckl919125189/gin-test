@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+
+	"gin-test/internal/app"
 )
 
 func main() {
@@ -25,23 +27,23 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
-	db, err := GetDB(ctx)
+	db, err := app.GetDB(ctx)
 	if err != nil {
 		log.Fatalf("connect MySQL: %v", err)
 	}
 	defer func() {
-		if err := CloseDB(); err != nil {
+		if err := app.CloseDB(); err != nil {
 			log.Printf("close MySQL: %v", err)
 		}
 	}()
 
-	store, err := NewMySQLUserStore(db)
+	store, err := app.NewMySQLUserStore(db)
 	if err != nil {
 		log.Fatalf("create MySQL store: %v", err)
 	}
 
 	// NewRouter 注入 MySQL 存储，并把 gin.Logger() 作为可选的访问日志中间件。
-	r := NewRouter(store, gin.Logger())
+	r := app.NewRouter(store, gin.Logger())
 
 	// 打印监听地址，方便本地调试和复制。
 	log.Println("listening on http://localhost:8080")
