@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User data flow · Diagram</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Serif+TC:wght@400&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', 'Noto Sans TC', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif TC', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 900px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--color-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 728px; display: block; }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      line-height: 1.65;
+      color: var(--color-muted);
+      max-width: 86ch;
+      margin-top: 1.25rem;
+    }
+
+    .caption code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--color-ink);
+    }
+
+    .back {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      margin-top: 1.5rem;
+    }
+
+    .back a {
+      color: var(--color-muted);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(45,49,66,0.20);
+    }
+
+    .back a:hover { color: var(--color-accent); }
+
+    /* Data-flow SVG classes */
+    .step-number, .step-label, .lane-label, .role-text, .chip-text, .legend-label { font-family: var(--font-mono); text-anchor: middle; }
+    .step-number { fill: var(--color-ink); font-size: 7px; font-weight: 600; }
+    .step-label { fill: var(--color-muted); font-size: 7px; font-weight: 500; letter-spacing: 0.12em; }
+    .lane-label { fill: var(--color-muted); font-size: 8px; font-weight: 500; letter-spacing: 0.14em; }
+    .role-text { fill: var(--color-ink); font-size: 6px; font-weight: 600; }
+    .node-title { fill: var(--color-ink); font: 600 9px var(--font-sans); text-anchor: middle; }
+    .node-sub { fill: var(--color-muted); font: 400 6.5px var(--font-mono); text-anchor: middle; }
+    .node-tool { fill: #5a6580; font: 400 6.5px var(--font-mono); text-anchor: middle; }
+    .chip-text { fill: #fff; font-size: 5px; font-weight: 700; }
+    .focal-text { fill: var(--color-accent); }
+    .legend-label { fill: var(--color-muted); font-size: 7px; font-weight: 500; letter-spacing: 0.12em; text-anchor: end; }
+    .legend-text { fill: var(--color-muted); font: 400 7px var(--font-sans); }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Diagram · Gin-Test</p>
+    <h1>User data flow</h1>
+    <p class="subtitle">JSON → userRequest → User → SQL row → JSON</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 728 436" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="data-flow-title data-flow-desc">
+        <title id="data-flow-title">User data flow through gin-test</title>
+        <desc id="data-flow-desc">Data flow showing a JSON user body entering the Gin handler, being validated and mapped to a Go User struct, inserted by MySQLUserStore, and returned as a JSON response with the assigned ID.</desc>
+        <defs>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="0.8" fill="rgba(45,49,66,0.10)"/></pattern>
+          <marker id="arr-muted" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#4f5d75"/></marker>
+          <marker id="arr-accent" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#bf4520"/></marker>
+          <marker id="arr-link" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <rect width="728" height="436" fill="#f5f5f5"/>
+        <rect width="728" height="436" fill="url(#dots)"/>
+        <rect x="0" y="36" width="728" height="80" fill="rgba(45,49,66,0.018)"/>
+        <rect x="0" y="196" width="728" height="80" fill="rgba(45,49,66,0.018)"/>
+
+        <line x1="0" y1="36" x2="728" y2="36" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+        <line x1="0" y1="116" x2="728" y2="116" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+        <line x1="0" y1="196" x2="728" y2="196" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+        <line x1="0" y1="276" x2="728" y2="276" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+        <line x1="0" y1="356" x2="728" y2="356" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+        <line x1="140" y1="36" x2="140" y2="356" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+
+        <!-- Steps -->
+        <rect x="180" y="6" width="32" height="16" rx="8" fill="rgba(45,49,66,0.12)"/><text x="196" y="14" class="step-number">01</text><text x="196" y="29" class="step-label">RECEIVE</text>
+        <rect x="292" y="6" width="32" height="16" rx="8" fill="rgba(45,49,66,0.12)"/><text x="308" y="14" class="step-number">02</text><text x="308" y="29" class="step-label">VALIDATE</text>
+        <rect x="404" y="6" width="32" height="16" rx="8" fill="rgba(45,49,66,0.12)"/><text x="420" y="14" class="step-number">03</text><text x="420" y="29" class="step-label">MAP</text>
+        <rect x="516" y="6" width="32" height="16" rx="8" fill="rgba(191,69,32,0.20)"/><text x="532" y="14" class="step-number focal-text">04</text><text x="532" y="29" class="step-label focal-text">QUERY</text>
+        <rect x="628" y="6" width="32" height="16" rx="8" fill="rgba(45,49,66,0.12)"/><text x="644" y="14" class="step-number">05</text><text x="644" y="29" class="step-label">RESPOND</text>
+
+        <!-- Lanes -->
+        <text x="70" y="72" class="lane-label">CLIENT</text><text x="70" y="84" class="lane-label">HTTP</text>
+        <text x="70" y="152" class="lane-label">HANDLER</text><text x="70" y="164" class="lane-label">GIN</text>
+        <text x="70" y="232" class="lane-label">STORE</text><text x="70" y="244" class="lane-label">SQL</text>
+        <text x="70" y="312" class="lane-label">MYSQL</text><text x="70" y="324" class="lane-label">DB</text>
+
+        <!-- Arrows -->
+        <path d="M 246,76 H 300 Q 308,76 308,84 V 124" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <line x1="358" y1="156" x2="370" y2="156" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <path d="M 470,156 H 524 Q 532,156 532,164 V 204" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arr-accent)"/>
+        <line x1="532" y1="268" x2="532" y2="284" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <path d="M 582,236 H 636 Q 644,236 644,228 V 188" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr-muted)"/>
+        <line x1="644" y1="124" x2="644" y2="108" stroke="#2e5aa8" stroke-width="1" marker-end="url(#arr-link)"/>
+
+        <!-- Focal arrow label -->
+        <rect x="538" y="172" width="50" height="10" rx="2" fill="#f5f5f5"/>
+        <text x="563" y="179" fill="#bf4520" font-size="6.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">USER STRUCT</text>
+
+        <!-- Clients: receive -->
+        <rect x="146" y="44" width="100" height="64" rx="6" fill="#f5f5f5" stroke="rgba(45,49,66,0.25)"/>
+        <rect x="150" y="48" width="18" height="10" rx="3" fill="rgba(45,49,66,0.12)"/><text x="159" y="53" class="role-text">CLI</text>
+        <text x="196" y="67" class="node-title">JSON Body</text><text x="196" y="79" class="node-sub">name · email · age</text><text x="196" y="91" class="node-tool">curl · Postman</text>
+        <rect x="226" y="98" width="16" height="8" rx="3" fill="#6e6479"/><text x="234" y="104" class="chip-text">WB</text>
+
+        <!-- Handler: validate -->
+        <rect x="258" y="124" width="100" height="64" rx="6" fill="#f5f5f5" stroke="rgba(45,49,66,0.25)"/>
+        <rect x="262" y="128" width="18" height="10" rx="3" fill="rgba(45,49,66,0.12)"/><text x="271" y="133" class="role-text">API</text>
+        <text x="308" y="147" class="node-title">Bind &amp; Validate</text><text x="308" y="159" class="node-sub">required · email</text><text x="308" y="171" class="node-tool">age 0–150</text>
+        <rect x="262" y="178" width="16" height="8" rx="3" fill="#6e6479"/><text x="270" y="184" class="chip-text">WB</text>
+        <rect x="338" y="178" width="16" height="8" rx="3" fill="#6e6479"/><text x="346" y="184" class="chip-text">WB</text>
+
+        <!-- Handler: map -->
+        <rect x="370" y="124" width="100" height="64" rx="6" fill="#f5f5f5" stroke="rgba(45,49,66,0.25)"/>
+        <rect x="374" y="128" width="18" height="10" rx="3" fill="rgba(45,49,66,0.12)"/><text x="383" y="133" class="role-text">API</text>
+        <text x="420" y="147" class="node-title">Map to User</text><text x="420" y="159" class="node-sub">userRequest.toUser()</text><text x="420" y="171" class="node-tool">Go struct</text>
+        <rect x="374" y="178" width="16" height="8" rx="3" fill="#6e6479"/><text x="382" y="184" class="chip-text">WB</text>
+        <rect x="450" y="178" width="16" height="8" rx="3" fill="#b8915a"/><text x="458" y="184" class="chip-text">TB</text>
+
+        <!-- Store: create (focal) -->
+        <rect x="482" y="204" width="100" height="64" rx="6" fill="rgba(191,69,32,0.07)" stroke="#bf4520" stroke-width="1.2"/>
+        <rect x="486" y="208" width="18" height="10" rx="3" fill="rgba(191,69,32,0.20)"/><text x="495" y="213" class="role-text focal-text">ADP</text>
+        <text x="532" y="227" class="node-title">Create</text><text x="532" y="239" class="node-sub">INSERT + LastInsertId</text><text x="532" y="251" class="node-tool">database/sql</text>
+        <rect x="486" y="258" width="16" height="8" rx="3" fill="#b8915a"/><text x="494" y="264" class="chip-text">TB</text>
+        <rect x="562" y="258" width="16" height="8" rx="3" fill="#b8915a"/><text x="570" y="264" class="chip-text">TB</text>
+
+        <!-- MySQL: row -->
+        <rect x="482" y="284" width="100" height="64" rx="6" fill="#f5f5f5" stroke="rgba(45,49,66,0.25)"/>
+        <rect x="486" y="288" width="18" height="10" rx="3" fill="rgba(45,49,66,0.12)"/><text x="495" y="293" class="role-text">DB</text>
+        <text x="532" y="307" class="node-title">users row</text><text x="532" y="319" class="node-sub">id · name · email · age</text><text x="532" y="331" class="node-tool">InnoDB · utf8mb4</text>
+        <rect x="486" y="338" width="16" height="8" rx="3" fill="#b8915a"/><text x="494" y="344" class="chip-text">TB</text>
+
+        <!-- Handler: response -->
+        <rect x="594" y="124" width="100" height="64" rx="6" fill="#f5f5f5" stroke="rgba(45,49,66,0.25)"/>
+        <rect x="598" y="128" width="18" height="10" rx="3" fill="rgba(45,49,66,0.12)"/><text x="607" y="133" class="role-text">API</text>
+        <text x="644" y="147" class="node-title">JSON Response</text><text x="644" y="159" class="node-sub">201 + assigned id</text><text x="644" y="171" class="node-tool">c.JSON</text>
+        <rect x="598" y="178" width="16" height="8" rx="3" fill="#b8915a"/><text x="606" y="184" class="chip-text">TB</text>
+        <rect x="674" y="178" width="16" height="8" rx="3" fill="#6e6479"/><text x="682" y="184" class="chip-text">WB</text>
+
+        <!-- Client: response -->
+        <rect x="594" y="44" width="100" height="64" rx="6" fill="#f5f5f5" stroke="rgba(45,49,66,0.25)"/>
+        <rect x="598" y="48" width="18" height="10" rx="3" fill="rgba(45,49,66,0.12)"/><text x="607" y="53" class="role-text">CLI</text>
+        <text x="644" y="67" class="node-title">Client receives</text><text x="644" y="79" class="node-sub">id · timestamps</text><text x="644" y="91" class="node-tool">JSON body</text>
+        <rect x="598" y="98" width="16" height="8" rx="3" fill="#6e6479"/><text x="606" y="104" class="chip-text">WB</text>
+
+        <!-- Legend -->
+        <text x="164" y="373" class="legend-label">STEPS</text>
+        <rect x="180" y="364" width="24" height="12" rx="6" fill="rgba(45,49,66,0.12)"/><text x="192" y="372" class="step-number">01</text><text x="212" y="373" class="legend-text">Receive</text>
+        <rect x="272" y="364" width="24" height="12" rx="6" fill="rgba(45,49,66,0.12)"/><text x="284" y="372" class="step-number">02</text><text x="304" y="373" class="legend-text">Validate</text>
+        <rect x="364" y="364" width="24" height="12" rx="6" fill="rgba(45,49,66,0.12)"/><text x="376" y="372" class="step-number">03</text><text x="396" y="373" class="legend-text">Map</text>
+        <rect x="444" y="364" width="24" height="12" rx="6" fill="rgba(191,69,32,0.20)"/><text x="456" y="372" class="step-number focal-text">04</text><text x="476" y="373" class="legend-text">Query</text>
+        <rect x="528" y="364" width="24" height="12" rx="6" fill="rgba(45,49,66,0.12)"/><text x="540" y="372" class="step-number">05</text><text x="560" y="373" class="legend-text">Respond</text>
+
+        <text x="164" y="394" class="legend-label">DATA TYPE</text>
+        <rect x="180" y="386" width="16" height="8" rx="3" fill="#6e6479"/><text x="188" y="392" class="chip-text">WB</text><text x="202" y="394" class="legend-text">Web / JSON</text>
+        <rect x="286" y="386" width="16" height="8" rx="3" fill="#b8915a"/><text x="294" y="392" class="chip-text">TB</text><text x="308" y="394" class="legend-text">Table / Row</text>
+        <text x="420" y="394" class="legend-text">left chip = input · right chip = output</text>
+
+        <text x="164" y="416" class="legend-label">FLOW</text>
+        <line x1="180" y1="413" x2="204" y2="413" stroke="#4f5d75" marker-end="url(#arr-muted)"/><text x="212" y="416" class="legend-text">Handoff</text>
+        <line x1="296" y1="413" x2="320" y2="413" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arr-accent)"/><text x="328" y="416" class="legend-text">Focal handoff</text>
+        <line x1="430" y1="413" x2="454" y2="413" stroke="#2e5aa8" marker-end="url(#arr-link)"/><text x="462" y="416" class="legend-text">Response</text>
+      </svg>
+    </div>
+
+    <p class="caption">焦点是一次跨层 handoff：<code>userRequest.toUser()</code> 生成的 <code>User</code> 交给 <code>MySQLUserStore.Create</code>，再由 <code>database/sql</code> 写成 <code>users</code> 行。</p>
+    <p class="back"><a href="index.html">← 返回补充图索引</a></p>
+  </div>
+</body>
+</html>

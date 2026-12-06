@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>gin_test.users physical schema · Diagram</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Serif+TC:wght@400&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', 'Noto Sans TC', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif TC', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1440px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--color-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 1200px; display: block; }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      line-height: 1.65;
+      color: var(--color-muted);
+      max-width: 86ch;
+      margin-top: 1.25rem;
+    }
+
+    .caption code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--color-ink);
+    }
+
+    .back {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      margin-top: 1.5rem;
+    }
+
+    .back a {
+      color: var(--color-muted);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(45,49,66,0.20);
+    }
+
+    .back a:hover { color: var(--color-accent); }
+
+    /* Data-flow SVG classes */
+    .step-number, .step-label, .lane-label, .role-text, .chip-text, .legend-label { font-family: var(--font-mono); text-anchor: middle; }
+    .step-number { fill: var(--color-ink); font-size: 7px; font-weight: 600; }
+    .step-label { fill: var(--color-muted); font-size: 7px; font-weight: 500; letter-spacing: 0.12em; }
+    .lane-label { fill: var(--color-muted); font-size: 8px; font-weight: 500; letter-spacing: 0.14em; }
+    .role-text { fill: var(--color-ink); font-size: 6px; font-weight: 600; }
+    .node-title { fill: var(--color-ink); font: 600 9px var(--font-sans); text-anchor: middle; }
+    .node-sub { fill: var(--color-muted); font: 400 6.5px var(--font-mono); text-anchor: middle; }
+    .node-tool { fill: #5a6580; font: 400 6.5px var(--font-mono); text-anchor: middle; }
+    .chip-text { fill: #fff; font-size: 5px; font-weight: 700; }
+    .focal-text { fill: var(--color-accent); }
+    .legend-label { fill: var(--color-muted); font-size: 7px; font-weight: 500; letter-spacing: 0.12em; text-anchor: end; }
+    .legend-text { fill: var(--color-muted); font: 400 7px var(--font-sans); }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Diagram · Gin-Test</p>
+    <h1>gin_test.users · physical schema</h1>
+    <p class="subtitle">物理表结构 · 字段、类型、约束与表选项</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1200 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="db-schema-title db-schema-desc">
+        <title id="db-schema-title">gin_test.users physical schema</title>
+        <desc id="db-schema-desc">Physical database schema for gin_test.users with six columns, primary key and not-null constraints, SQL types, index compartment, and table options for InnoDB and utf8mb4.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Table -->
+        <rect x="80" y="96" width="560" height="264" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="80" y="96" width="560" height="64" rx="6" fill="rgba(45,49,66,0.04)" stroke="none"/>
+        <rect x="80" y="144" width="560" height="16" fill="rgba(45,49,66,0.04)"/>
+        <line x1="80" y1="160" x2="640" y2="160" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+        <text x="100" y="126" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', 'Noto Sans TC', sans-serif">gin_test.users</text>
+        <rect x="560" y="108" width="56" height="14" rx="2" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="588" y="118" fill="#2d3142" opacity="0.8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">TABLE</text>
+
+        <rect x="80" y="160" width="560" height="24" fill="rgba(45,49,66,0.02)"/>
+        <text x="100" y="176" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">id</text>
+        <rect x="420" y="168" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/><text x="430" y="177" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PK</text>
+        <rect x="444" y="168" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/><text x="454" y="177" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">NN</text>
+        <text x="620" y="176" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">BIGINT · AI</text>
+
+        <text x="100" y="200" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">name</text>
+        <rect x="444" y="192" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/><text x="454" y="201" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">NN</text>
+        <text x="620" y="200" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">VARCHAR(100)</text>
+
+        <rect x="80" y="208" width="560" height="24" fill="rgba(45,49,66,0.02)"/>
+        <text x="100" y="224" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">email</text>
+        <rect x="444" y="216" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/><text x="454" y="225" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">NN</text>
+        <text x="620" y="224" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">VARCHAR(254)</text>
+
+        <text x="100" y="248" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">age</text>
+        <rect x="444" y="240" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/><text x="454" y="249" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">NN</text>
+        <text x="620" y="248" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">TINYINT UNSIGNED</text>
+
+        <rect x="80" y="256" width="560" height="24" fill="rgba(45,49,66,0.02)"/>
+        <text x="100" y="272" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">created_at</text>
+        <rect x="444" y="264" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/><text x="454" y="273" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">NN</text>
+        <text x="620" y="272" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">DATETIME(6)</text>
+
+        <text x="100" y="296" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">updated_at</text>
+        <rect x="444" y="288" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/><text x="454" y="297" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">NN</text>
+        <text x="620" y="296" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">DATETIME(6)</text>
+
+        <line x1="80" y1="304" x2="640" y2="304" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+        <text x="100" y="322" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">INDEXES</text>
+        <text x="100" y="342" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">PRIMARY (id)</text>
+
+        <!-- Table options -->
+        <rect x="680" y="96" width="400" height="264" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.15)" stroke-width="1"/>
+        <text x="700" y="126" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">TABLE OPTIONS</text>
+        <line x1="680" y1="140" x2="1080" y2="140" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+
+        <text x="700" y="166" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">ENGINE</text>
+        <text x="1060" y="166" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="end">InnoDB</text>
+        <text x="700" y="198" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">CHARSET</text>
+        <text x="1060" y="198" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="end">utf8mb4</text>
+        <text x="700" y="230" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">COLLATE</text>
+        <text x="1060" y="230" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="end">utf8mb4_unicode_ci</text>
+        <text x="700" y="262" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">PRIMARY KEY</text>
+        <text x="1060" y="262" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="end">id</text>
+        <text x="700" y="294" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">CREATED</text>
+        <text x="1060" y="294" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="end">GetDB() on first boot</text>
+        <text x="700" y="326" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">TIMESTAMPS</text>
+        <text x="1060" y="326" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="end">database-managed</text>
+
+        <text x="80" y="410" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">API mapping: userRequest.name / email / age → columns; id and timestamps are database-managed.</text>
+
+        <!-- Legend -->
+        <line x1="80" y1="450" x2="1080" y2="450" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="80" y="468" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+        <rect x="180" y="458" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/><text x="190" y="467" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PK</text>
+        <text x="208" y="468" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">PRIMARY KEY</text>
+        <rect x="320" y="458" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/><text x="330" y="467" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">NN</text>
+        <text x="348" y="468" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">NOT NULL</text>
+        <text x="460" y="468" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">SQL type is shown on the right</text>
+      </svg>
+    </div>
+
+    <p class="caption">API 层只接收 <code>name</code>、<code>email</code>、<code>age</code>；<code>id</code> 为 <code>AUTO_INCREMENT</code>，<code>age</code> 默认 0，<code>created_at</code> 默认当前时间，<code>updated_at</code> 由数据库自动更新。单表没有外键，因此这张物理 schema 图不使用 focal accent。</p>
+    <p class="back"><a href="index.html">← 返回补充图索引</a></p>
+  </div>
+</body>
+</html>
