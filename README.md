@@ -129,6 +129,30 @@ curl -X DELETE http://localhost:8080/api/users/1
 本仓库的 `main` 分支已启用保护规则，并将 **Run Apifox collection** 设为必需
 状态检查。Apifox 工作流未通过时，GitHub 会阻止 PR 合并到 `main`。
 
+## GitHub Actions 安全扫描
+
+`.github/workflows/codeql.yml` 会在以下场景使用 CodeQL 扫描 Go 代码：
+
+1. 向任意分支推送代码；
+2. 创建或更新发往 `main` 的 Pull Request；
+3. 每周一自动重新扫描，以应用更新后的 CodeQL 查询规则；
+4. 在 Actions 页面手动运行 **CodeQL Security Scan**。
+
+扫描使用 `security-extended` 查询集，覆盖 SQL/命令注入、路径遍历、SSRF、
+开放重定向、凭据泄露、不安全加密等常见静态安全风险。结果会自动上传到仓库
+**Security → Code scanning**，便于查看告警、误报和历史趋势。
+
+每次运行还会生成并保留 30 天的 **codeql-vulnerability-report** Actions 产物：
+
+- `CodeQL-vulnerability-report.md`：包含严重程度统计、规则汇总、问题位置和修复文档链接；
+- `summary.md`：同时展示在本次 Actions 运行页面摘要中的精简报告；
+- `*.sarif`：原始 SARIF 结果，可用于其他安全平台或二次分析。
+
+严重程度优先使用 CodeQL 的 `security-severity` 分值映射为 Critical、High、
+Medium、Low。发现漏洞时扫描仍会完成并生成报告，不会默认阻止构建。如需按告警
+严重程度阻断合并，可启用 Code Scanning merge protection，或在后续增加一个按
+报告阈值决定退出码的检查步骤；仅将本工作流设为必需检查只会阻止扫描执行失败。
+
 ## 项目结构
 
 ```
