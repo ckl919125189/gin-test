@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>gin-test requirement traceability · Diagram</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Serif+TC:wght@400&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', 'Noto Sans TC', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif TC', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1440px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--color-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 1200px; display: block; }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      line-height: 1.65;
+      color: var(--color-muted);
+      max-width: 86ch;
+      margin-top: 1.25rem;
+    }
+
+    .caption code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--color-ink);
+    }
+
+    .back {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      margin-top: 1.5rem;
+    }
+
+    .back a {
+      color: var(--color-muted);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(45,49,66,0.20);
+    }
+
+    .back a:hover { color: var(--color-accent); }
+
+    /* Data-flow SVG classes */
+    .step-number, .step-label, .lane-label, .role-text, .chip-text, .legend-label { font-family: var(--font-mono); text-anchor: middle; }
+    .step-number { fill: var(--color-ink); font-size: 7px; font-weight: 600; }
+    .step-label { fill: var(--color-muted); font-size: 7px; font-weight: 500; letter-spacing: 0.12em; }
+    .lane-label { fill: var(--color-muted); font-size: 8px; font-weight: 500; letter-spacing: 0.14em; }
+    .role-text { fill: var(--color-ink); font-size: 6px; font-weight: 600; }
+    .node-title { fill: var(--color-ink); font: 600 9px var(--font-sans); text-anchor: middle; }
+    .node-sub { fill: var(--color-muted); font: 400 6.5px var(--font-mono); text-anchor: middle; }
+    .node-tool { fill: #5a6580; font: 400 6.5px var(--font-mono); text-anchor: middle; }
+    .chip-text { fill: #fff; font-size: 5px; font-weight: 700; }
+    .focal-text { fill: var(--color-accent); }
+    .legend-label { fill: var(--color-muted); font-size: 7px; font-weight: 500; letter-spacing: 0.12em; text-anchor: end; }
+    .legend-text { fill: var(--color-muted); font: 400 7px var(--font-sans); }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Diagram · Gin-Test</p>
+    <h1>Requirement traceability</h1>
+    <p class="subtitle">API 需求 → 设计元素 → 单元测试 / Apifox 覆盖</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1200 870" xmlns="http://www.w3.org/2000/svg" role="img" data-diagram-type="requirement-traceability" aria-labelledby="test-traceability-title test-traceability-desc">
+        <title id="test-traceability-title">gin-test requirement traceability</title>
+        <desc id="test-traceability-desc">Six gin-test API requirements traced from README and OpenAPI sources to router, handler, and MySQL store design elements, and to Go unit tests plus Apifox collection verification.</desc>
+        <rect width="1200" height="870" fill="#f5f5f5"/>
+        <text x="64" y="64" fill="#4f5d75" font-size="14" font-weight="700" font-family="Geist, sans-serif">SOURCE</text>
+        <text x="260" y="64" fill="#4f5d75" font-size="14" font-weight="700" font-family="Geist, sans-serif">REQUIREMENT</text>
+        <text x="536" y="64" fill="#4f5d75" font-size="14" font-weight="700" font-family="Geist, sans-serif">SATISFIED BY</text>
+        <text x="836" y="64" fill="#4f5d75" font-size="14" font-weight="700" font-family="Geist, sans-serif">VERIFIED BY</text>
+        <line x1="64" y1="88" x2="1160" y2="88" stroke="#bfc0c0" stroke-width="2"/>
+<g data-trace-row="REQ-01" data-trace-source="README · API 接口">
+<g data-diagram-role="source" data-trace-kind="source" data-trace-id="SRC-01" data-source-ref="README · API 接口" data-trace-rel="derives" data-trace-from="SRC-01" data-trace-to="REQ-01">
+<rect x="64" y="112" width="180" height="104" rx="4" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="2"/>
+<text x="80" y="140" fill="#4f5d75" font-size="15" font-weight="700" font-family="Geist, sans-serif">SRC-01</text>
+<text x="80" y="170" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">README · API 接口</text>
+<text x="80" y="200" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">SOURCE</text>
+</g>
+<g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="REQ-01">
+<rect x="260" y="112" width="260" height="104" rx="4" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="2"/>
+<text x="276" y="140" fill="#4f5d75" font-size="15" font-weight="700" font-family="Geist, sans-serif">REQ-01</text>
+<text x="276" y="170" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">GET / health check</text>
+<text x="276" y="200" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">DERIVED FROM SRC-01</text>
+</g>
+<g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="DES-01" data-trace-rel="satisfies" data-trace-from="DES-01" data-trace-to="REQ-01">
+<rect x="536" y="112" width="280" height="104" rx="4" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="2"/>
+<text x="552" y="140" fill="#2e5aa8" font-size="15" font-weight="700" font-family="Geist, sans-serif">DES-01</text>
+<text x="552" y="170" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">router.go health route</text>
+<text x="552" y="200" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">SATISFIES</text>
+</g>
+<g data-diagram-role="verification" data-trace-kind="test" data-trace-id="TST-01" data-trace-rel="verifies" data-trace-from="TST-01" data-trace-to="REQ-01">
+<rect x="836" y="112" width="324" height="104" rx="4" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="2"/>
+<text x="848" y="140" fill="#2e5aa8" font-size="15" font-weight="700" font-family="Geist, sans-serif">TST-01</text>
+<text x="848" y="170" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">TestHealthCheck</text>
+<text x="848" y="200" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">VERIFIES</text>
+</g>
+</g>
+<line x1="64" y1="224" x2="1160" y2="224" stroke="#bfc0c0" stroke-width="1"/>
+<g data-trace-row="REQ-02" data-trace-source="README · API 接口">
+<g data-diagram-role="source" data-trace-kind="source" data-trace-id="SRC-02" data-source-ref="README · API 接口" data-trace-rel="derives" data-trace-from="SRC-02" data-trace-to="REQ-02">
+<rect x="64" y="228" width="180" height="104" rx="4" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="2"/>
+<text x="80" y="256" fill="#4f5d75" font-size="15" font-weight="700" font-family="Geist, sans-serif">SRC-02</text>
+<text x="80" y="286" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">README · API 接口</text>
+<text x="80" y="316" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">SOURCE</text>
+</g>
+<g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="REQ-02">
+<rect x="260" y="228" width="260" height="104" rx="4" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="2"/>
+<text x="276" y="256" fill="#4f5d75" font-size="15" font-weight="700" font-family="Geist, sans-serif">REQ-02</text>
+<text x="276" y="286" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">GET /api/users list</text>
+<text x="276" y="316" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">DERIVED FROM SRC-02</text>
+</g>
+<g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="DES-02" data-trace-rel="satisfies" data-trace-from="DES-02" data-trace-to="REQ-02">
+<rect x="536" y="228" width="280" height="104" rx="4" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="2"/>
+<text x="552" y="256" fill="#2e5aa8" font-size="15" font-weight="700" font-family="Geist, sans-serif">DES-02</text>
+<text x="552" y="286" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">handler.list + mysql.List</text>
+<text x="552" y="316" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">SATISFIES</text>
+</g>
+<g data-diagram-role="verification" data-trace-kind="test" data-trace-id="TST-02" data-trace-rel="verifies" data-trace-from="TST-02" data-trace-to="REQ-02">
+<rect x="836" y="228" width="324" height="104" rx="4" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="2"/>
+<text x="848" y="256" fill="#2e5aa8" font-size="15" font-weight="700" font-family="Geist, sans-serif">TST-02</text>
+<text x="848" y="286" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">TestUserCRUDFlow · List tests</text>
+<text x="848" y="316" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">VERIFIES</text>
+</g>
+</g>
+<line x1="64" y1="340" x2="1160" y2="340" stroke="#bfc0c0" stroke-width="1"/>
+<g data-trace-row="REQ-03" data-trace-source="OpenAPI · /api/users">
+<g data-diagram-role="source" data-trace-kind="source" data-trace-id="SRC-03" data-source-ref="OpenAPI · /api/users" data-trace-rel="derives" data-trace-from="SRC-03" data-trace-to="REQ-03">
+<rect x="64" y="344" width="180" height="104" rx="4" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="2"/>
+<text x="80" y="372" fill="#4f5d75" font-size="15" font-weight="700" font-family="Geist, sans-serif">SRC-03</text>
+<text x="80" y="402" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">OpenAPI · /api/users</text>
+<text x="80" y="432" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">SOURCE</text>
+</g>
+<g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="REQ-03">
+<rect x="260" y="344" width="260" height="104" rx="4" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="2"/>
+<text x="276" y="372" fill="#4f5d75" font-size="15" font-weight="700" font-family="Geist, sans-serif">REQ-03</text>
+<text x="276" y="402" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">GET /api/users/:id</text>
+<text x="276" y="432" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">DERIVED FROM SRC-03</text>
+</g>
+<g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="DES-03" data-trace-rel="satisfies" data-trace-from="DES-03" data-trace-to="REQ-03">
+<rect x="536" y="344" width="280" height="104" rx="4" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="2"/>
+<text x="552" y="372" fill="#2e5aa8" font-size="15" font-weight="700" font-family="Geist, sans-serif">DES-03</text>
+<text x="552" y="402" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">handler.get + mysql.Get</text>
+<text x="552" y="432" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">SATISFIES</text>
+</g>
+<g data-diagram-role="verification" data-trace-kind="test" data-trace-id="TST-03" data-trace-rel="verifies" data-trace-from="TST-03" data-trace-to="REQ-03">
+<rect x="836" y="344" width="324" height="104" rx="4" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="2"/>
+<text x="848" y="372" fill="#2e5aa8" font-size="15" font-weight="700" font-family="Geist, sans-serif">TST-03</text>
+<text x="848" y="402" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">TestUserNotFound · TestInvalidUserID</text>
+<text x="848" y="432" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">VERIFIES</text>
+</g>
+</g>
+<line x1="64" y1="456" x2="1160" y2="456" stroke="#bfc0c0" stroke-width="1"/>
+<g data-trace-row="REQ-04" data-trace-source="README · API 接口">
+<g data-diagram-role="source" data-trace-kind="source" data-trace-id="SRC-04" data-source-ref="README · API 接口" data-trace-rel="derives" data-trace-from="SRC-04" data-trace-to="REQ-04">
+<rect x="64" y="460" width="180" height="104" rx="4" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="2"/>
+<text x="80" y="488" fill="#4f5d75" font-size="15" font-weight="700" font-family="Geist, sans-serif">SRC-04</text>
+<text x="80" y="518" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">README · API 接口</text>
+<text x="80" y="548" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">SOURCE</text>
+</g>
+<g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="REQ-04">
+<rect x="260" y="460" width="260" height="104" rx="4" fill="#f5f5f5" stroke="#bf4520" stroke-width="2"/>
+<text x="276" y="488" fill="#bf4520" font-size="15" font-weight="700" font-family="Geist, sans-serif">REQ-04</text>
+<text x="276" y="518" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">POST /api/users create</text>
+<text x="276" y="548" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">DERIVED FROM SRC-04</text>
+</g>
+<g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="DES-04" data-trace-rel="satisfies" data-trace-from="DES-04" data-trace-to="REQ-04">
+<rect x="536" y="460" width="280" height="104" rx="4" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="2"/>
+<text x="552" y="488" fill="#2e5aa8" font-size="15" font-weight="700" font-family="Geist, sans-serif">DES-04</text>
+<text x="552" y="518" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">handler.create + mysql.Create</text>
+<text x="552" y="548" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">SATISFIES</text>
+</g>
+<g data-diagram-role="verification" data-trace-kind="test" data-trace-id="TST-04" data-trace-rel="verifies" data-trace-from="TST-04" data-trace-to="REQ-04">
+<rect x="836" y="460" width="324" height="104" rx="4" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="2"/>
+<text x="848" y="488" fill="#2e5aa8" font-size="15" font-weight="700" font-family="Geist, sans-serif">TST-04</text>
+<text x="848" y="518" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">CreateUserValidation · MalformedJSON</text>
+<text x="848" y="548" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">VERIFIES</text>
+</g>
+</g>
+<line x1="64" y1="572" x2="1160" y2="572" stroke="#bfc0c0" stroke-width="1"/>
+<g data-trace-row="REQ-05" data-trace-source="README · API 接口">
+<g data-diagram-role="source" data-trace-kind="source" data-trace-id="SRC-05" data-source-ref="README · API 接口" data-trace-rel="derives" data-trace-from="SRC-05" data-trace-to="REQ-05">
+<rect x="64" y="576" width="180" height="104" rx="4" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="2"/>
+<text x="80" y="604" fill="#4f5d75" font-size="15" font-weight="700" font-family="Geist, sans-serif">SRC-05</text>
+<text x="80" y="634" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">README · API 接口</text>
+<text x="80" y="664" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">SOURCE</text>
+</g>
+<g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="REQ-05">
+<rect x="260" y="576" width="260" height="104" rx="4" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="2"/>
+<text x="276" y="604" fill="#4f5d75" font-size="15" font-weight="700" font-family="Geist, sans-serif">REQ-05</text>
+<text x="276" y="634" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">PUT /api/users/:id</text>
+<text x="276" y="664" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">DERIVED FROM SRC-05</text>
+</g>
+<g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="DES-05" data-trace-rel="satisfies" data-trace-from="DES-05" data-trace-to="REQ-05">
+<rect x="536" y="576" width="280" height="104" rx="4" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="2"/>
+<text x="552" y="604" fill="#2e5aa8" font-size="15" font-weight="700" font-family="Geist, sans-serif">DES-05</text>
+<text x="552" y="634" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">handler.update + mysql.Update</text>
+<text x="552" y="664" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">SATISFIES</text>
+</g>
+<g data-diagram-role="verification" data-trace-kind="test" data-trace-id="TST-05" data-trace-rel="verifies" data-trace-from="TST-05" data-trace-to="REQ-05">
+<rect x="836" y="576" width="324" height="104" rx="4" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="2"/>
+<text x="848" y="604" fill="#2e5aa8" font-size="15" font-weight="700" font-family="Geist, sans-serif">TST-05</text>
+<text x="848" y="634" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">TestUserCRUDFlow · Update tests</text>
+<text x="848" y="664" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">VERIFIES</text>
+</g>
+</g>
+<line x1="64" y1="688" x2="1160" y2="688" stroke="#bfc0c0" stroke-width="1"/>
+<g data-trace-row="REQ-06" data-trace-source="README · API 接口">
+<g data-diagram-role="source" data-trace-kind="source" data-trace-id="SRC-06" data-source-ref="README · API 接口" data-trace-rel="derives" data-trace-from="SRC-06" data-trace-to="REQ-06">
+<rect x="64" y="692" width="180" height="104" rx="4" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="2"/>
+<text x="80" y="720" fill="#4f5d75" font-size="15" font-weight="700" font-family="Geist, sans-serif">SRC-06</text>
+<text x="80" y="750" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">README · API 接口</text>
+<text x="80" y="780" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">SOURCE</text>
+</g>
+<g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="REQ-06">
+<rect x="260" y="692" width="260" height="104" rx="4" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="2"/>
+<text x="276" y="720" fill="#4f5d75" font-size="15" font-weight="700" font-family="Geist, sans-serif">REQ-06</text>
+<text x="276" y="750" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">DELETE /api/users/:id</text>
+<text x="276" y="780" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">DERIVED FROM SRC-06</text>
+</g>
+<g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="DES-06" data-trace-rel="satisfies" data-trace-from="DES-06" data-trace-to="REQ-06">
+<rect x="536" y="692" width="280" height="104" rx="4" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="2"/>
+<text x="552" y="720" fill="#2e5aa8" font-size="15" font-weight="700" font-family="Geist, sans-serif">DES-06</text>
+<text x="552" y="750" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">handler.delete + mysql.Delete</text>
+<text x="552" y="780" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">SATISFIES</text>
+</g>
+<g data-diagram-role="verification" data-trace-kind="test" data-trace-id="TST-06" data-trace-rel="verifies" data-trace-from="TST-06" data-trace-to="REQ-06">
+<rect x="836" y="692" width="324" height="104" rx="4" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="2"/>
+<text x="848" y="720" fill="#2e5aa8" font-size="15" font-weight="700" font-family="Geist, sans-serif">TST-06</text>
+<text x="848" y="750" fill="#2d3142" font-size="14" font-weight="600" font-family="Geist, sans-serif">TestUserCRUDFlow · Delete tests</text>
+<text x="848" y="780" fill="#4f5d75" font-size="11" font-weight="700" font-family="Geist, sans-serif">VERIFIES</text>
+</g>
+</g>
+<line x1="64" y1="804" x2="1160" y2="804" stroke="#bfc0c0" stroke-width="1"/>
+        <line x1="64" y1="836" x2="1160" y2="836" stroke="#bfc0c0" stroke-width="1"/>
+        <text x="64" y="856" fill="#4f5d75" font-size="12" font-weight="600" font-family="Geist, sans-serif">6 requirements · 6 design links · 6 verification links · source: README + repo tests + Apifox collection</text>
+      </svg>
+    </div>
+
+    <p class="caption">6 个 endpoint 都有 design link 和 verification link。focal 行是 <code>POST /api/users</code>，因为它同时覆盖 JSON 解析、字段校验、INSERT 和 201 响应。</p>
+    <p class="back"><a href="index.html">← 返回补充图索引</a></p>
+  </div>
+</body>
+</html>

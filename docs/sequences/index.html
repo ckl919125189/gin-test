@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API request sequences · Gin-Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Serif+TC:wght@400&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', 'Noto Sans TC', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif TC', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 4rem 2rem;
+    }
+
+    .frame { max-width: 1100px; width: 100%; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 3vw + 0.75rem, 2.5rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--color-muted);
+      margin-bottom: 2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    th {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(45,49,66,0.16);
+    }
+
+    td {
+      padding: 1rem;
+      border-bottom: 1px solid rgba(45,49,66,0.08);
+      vertical-align: top;
+    }
+
+    .method {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      color: var(--color-muted);
+      white-space: nowrap;
+    }
+
+    .path {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .path a {
+      color: var(--color-ink);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(45,49,66,0.20);
+    }
+
+    .path a:hover { color: var(--color-accent); }
+
+    .desc {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--color-muted);
+    }
+
+    .note {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      line-height: 1.7;
+      color: var(--color-muted);
+      margin-top: 2rem;
+      max-width: 76ch;
+    }
+
+    .note a { color: var(--color-ink); text-decoration: none; border-bottom: 1px solid rgba(45,49,66,0.20); }
+    .note a:hover { color: var(--color-accent); }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sequence · Gin-Test</p>
+    <h1>API request sequences</h1>
+    <p class="subtitle">6 endpoints · Gin + MySQL CRUD · request path and error branches</p>
+
+    <table>
+      <thead>
+        <tr><th>Method</th><th>Endpoint</th><th>What the diagram shows</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="method">GET</td>
+          <td class="path"><a href="health.html">/</a></td>
+          <td class="desc">Health check; returns 200 JSON without touching MySQL.</td>
+        </tr>
+        <tr>
+          <td class="method">GET</td>
+          <td class="path"><a href="list-users.html">/api/users</a></td>
+          <td class="desc">List all users ordered by ID; returns 200 with an array.</td>
+        </tr>
+        <tr>
+          <td class="method">GET</td>
+          <td class="path"><a href="get-user.html">/api/users/:id</a></td>
+          <td class="desc">Validate the path ID, fetch one row; 400 invalid, 404 missing.</td>
+        </tr>
+        <tr>
+          <td class="method">POST</td>
+          <td class="path"><a href="create-user.html">/api/users</a></td>
+          <td class="desc">Bind and validate the JSON body, insert, return 201 with the new ID.</td>
+        </tr>
+        <tr>
+          <td class="method">PUT</td>
+          <td class="path"><a href="update-user.html">/api/users/:id</a></td>
+          <td class="desc">Validate ID and body, update one row; 404 when zero rows match.</td>
+        </tr>
+        <tr>
+          <td class="method">DELETE</td>
+          <td class="path"><a href="delete-user.html">/api/users/:id</a></td>
+          <td class="desc">Validate ID, delete one row; 204 on success, 404 when missing.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="note">所有图沿用项目默认的 diagram-design 样式。<a href="../gin-test-architecture.html">返回架构总览</a>。</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+name: CodeQL Security Scan
+
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+  schedule:
+    # Re-scan weekly so new CodeQL queries and rule updates are applied.
+    - cron: "17 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  packages: read
+  actions: read
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze Go
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: go
+          build-mode: autobuild
+          config-file: ./.github/codeql/codeql-config.yml
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v4
+
+      - name: Analyze with CodeQL
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:go
+          output: ${{ github.workspace }}/codeql-results
+
+      - name: Generate vulnerability report
+        if: ${{ !cancelled() }}
+        run: |
+          python3 .github/scripts/codeql-report.py \
+            --sarif-dir codeql-results \
+            --output codeql-report/CodeQL-vulnerability-report.md \
+            --summary-output codeql-report/summary.md
+          cat codeql-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload CodeQL vulnerability report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: codeql-vulnerability-report
+          path: |
+            codeql-report/CodeQL-vulnerability-report.md
+            codeql-report/summary.md
+            codeql-results/**/*.sarif
+          if-no-files-found: warn
+          retention-days: 30
